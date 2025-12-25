@@ -1,0 +1,9 @@
+{
+  "name": "SocialPro - Connected Network",
+  "description": "A professional social networking platform with real-time messaging, user profiles, admin controls, and thematic event management.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

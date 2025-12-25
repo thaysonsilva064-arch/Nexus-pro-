@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Regras para a coleção de Usuários
+    match /users/{userId} {
+      // Qualquer pessoa autenticada pode visualizar perfis (Network)
+      allow read: if request.auth != null;
+
+      // Somente o próprio dono da conta pode criar seu perfil
+      allow create: if request.auth != null && request.auth.uid == userId;
+      
+      // Permitir atualização se estiver logado (necessário para seguir/curtir outros perfis)
+      allow update: if request.auth != null;
+    }
+
+    // Regras para Mensagens (Direct Messages Privadas)
+    match /messages/{messageId} {
+      // Só pode ler a mensagem se for o remetente ou o destinatário
+      allow read: if request.auth != null && (
+        resource.data.senderId == request.auth.uid || 
+        resource.data.receiverId == request.auth.uid ||
+        resource.data.participants.hasAny([request.auth.uid])
+      );
+      
+      // Só pode criar mensagem se for o remetente autenticado
+      allow create: if request.auth != null && request.resource.data.senderId == request.auth.uid;
+      
+      // Atualização e Delete permitida para os envolvidos
+      allow update, delete: if request.auth != null && (
+        resource.data.senderId == request.auth.uid || 
+        resource.data.receiverId == request.auth.uid
+      );
+    }
+
+    // Regras para Banimentos
+    match /bans/{banId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Regras para Configurações Globais
+    match /config/{configId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
